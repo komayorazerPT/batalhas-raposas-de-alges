@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Batalha Naval – Raposas de Algés</title>
+<style>
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: linear-gradient(120deg, #ff6600 20%, #1a1a1a 80%);
+    color: white;
+    margin: 0;
+    text-align: center;
+    overflow-x: hidden;
+  }
+
+  /* ===== CABEÇALHO COM BANDEIRA ===== */
+  header {
+    background: #111;
+    padding: 1.5em;
+    position: relative;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+  }
+  .bandeira {
+    position: absolute;
+    top: 12px; left: 40px;
+    width: 70px; height: 70px;
+    background: url('https://cdn-icons-png.flaticon.com/512/2219/2219687.png') no-repeat center/contain;
+    animation: flutuar 3s ease-in-out infinite;
+  }
+  @keyframes flutuar {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  h1 {
+    margin: 0;
+    color: #ffa033;
+    font-size: 2.2em;
+    text-shadow: 0 0 8px #ff8c00;
+  }
+
+  /* ===== BANDEIRA VS ===== */
+  .bannerVS {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 40px;
+    margin-top: 15px;
+  }
+  .equipa-banner {
+    font-size: 1.3em;
+    font-weight: bold;
+    color: #fff;
+  }
+  .vs-animado {
+    font-size: 2em;
+    color: #ff3300;
+    text-shadow: 0 0 10px #ff9933;
+    animation: piscar 1s infinite;
+  }
+  @keyframes piscar {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ===== JOGO ===== */
+  .setup, .batalha { display: none; padding: 20px; }
+  .ativo { display: block; }
+  .tabuleiros {
+    display: flex; justify-content: space-around; flex-wrap: wrap; margin-top: 20px;
+  }
+  .tabuleiro {
+    border: 3px solid #ff6600;
+    display: grid;
+    grid-template-columns: repeat(10, 40px);
+    grid-template-rows: repeat(10, 40px);
+    gap: 2px;
+    margin: 10px;
+  }
+  .celula {
+    background: #222;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .celula:hover { transform: scale(1.08); }
+  .agua {
+    background: #00bfff;
+    animation: splash 0.5s ease;
+  }
+  .navio { background: #ff4500; }
+  .acerto {
+    background: red;
+    animation: explosion 0.4s ease;
+  }
+  @keyframes explosion {
+    0% { transform: scale(0.8); filter: brightness(2); }
+    100% { transform: scale(1); filter: brightness(1); }
+  }
+  @keyframes splash {
+    0% { opacity: 0.3; transform: scale(0.9); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  .painel-lateral {
+    background: rgba(0,0,0,0.45);
+    padding: 10px;
+    margin-top: 20px;
+    border-radius: 10px;
+    width: 260px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  button {
+    background: #ff8c00;
+    border: none;
+    padding: 10px 20px;
+    margin: 10px;
+    border-radius: 8px;
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  button:hover { background: #ffa733; }
+  footer { margin-top: 35px; font-size: 0.85em; opacity: 0.8; }
+  #turnoInfo { font-size: 1.2em; margin-top: 10px; color: #ffe066; }
+
+  /* ===== HISTÓRICO ===== */
+  #historico {
+    margin-top: 25px;
+    background: rgba(255,255,255,0.1);
+    padding: 15px;
+    border-radius: 8px;
+    width: 280px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bandeira"></div>
+  <h1>🐾 Batalha Naval – Raposas de Algés 🦊</h1>
+  <div class="bannerVS">
+    <div id="bannerA" class="equipa-banner">Equipa A</div>
+    <div class="vs-animado">VS</div>
+    <div id="bannerB" class="equipa-banner">Equipa B</div>
+  </div>
+</header>
+
+<section id="setup" class="setup ativo">
+  <h2>Configuração Inicial</h2>
+  <div>
+    <input id="equipaA" type="text" placeholder="Nome da Equipa A">
+    <input id="provocacaoA" type="text" placeholder="Mensagem A">
+  </div>
+  <div>
+    <input id="equipaB" type="text" placeholder="Nome da Equipa B">
+    <input id="provocacaoB" type="text" placeholder="Mensagem B">
+  </div>
+  <button onclick="iniciarJogo()">Iniciar Batalha</button>
+</section>
+
+<section id="batalha" class="batalha">
+  <h2 id="tituloBatalha"></h2>
+  <div id="turnoInfo"></div>
+  <div class="tabuleiros">
+    <div>
+      <h3 id="nomeA"></h3>
+      <div id="gridA" class="tabuleiro"></div>
+      <h4>Pontos: <span id="pontosA">0</span></h4>
+    </div>
+    <div>
+      <h3 id="nomeB"></h3>
+      <div id="gridB" class="tabuleiro"></div>
+      <h4>Pontos: <span id="pontosB">0</span></h4>
+    </div>
+  </div>
+  <div class="painel-lateral">
+    <h4>Pontuação por Categoria</h4>
+    <ul style="list-style:none; padding:0;">
+      <li>TV: <input type="number" id="tv" value="10"></li>
+      <li>Energia: <input type="number" id="energia" value="8"></li>
+      <li>PPP: <input type="number" id="ppp" value="7"></li>
+      <li>REFIDS: <input type="number" id="refids" value="6"></li>
+      <li>Net Segura Casa: <input type="number" id="casa" value="5"></li>
+      <li>Net Segura Móvel: <input type="number" id="movel" value="5"></li>
+      <li>Diversidade: <input type="number" id="diversidade" value="4"></li>
+      <li>Seguros: <input type="number" id="seguros" value="3"></li>
+    </ul>
+    <button onclick="comecarTiros()">Começar Tiros!</button>
+    <button onclick="resetarJogo()">🔄 Novo Jogo</button>
+  </div>
+  <div id="historico">
+    <h4>🏆 Histórico de Vitórias</h4>
+    <p><span id="vitoriasA">0</span> vitórias - <strong id="bannerA2">Equipa A</strong></p>
+    <p><span id="vitoriasB">0</span> vitórias - <strong id="bannerB2">Equipa B</strong></p>
+  </div>
+  <footer>Feito com orgulho pelas Raposas de Algés 🦊</footer>
+</section>
+
+<script>
+const tamanho = 10;
+let gridA = [], gridB = [];
+let turno = 'A';
+let faseTiros = false;
+let pontosA = 0, pontosB = 0;
+let jogoAtivo = false;
+let vitorias = { A: 0, B: 0 };
+
+function criarGrid(id, equipa) {
+  const gridEl = document.getElementById(id);
+  gridEl.innerHTML = '';
+  const grid = [];
+  for (let i = 0; i < tamanho; i++) {
+    const linha = [];
+    for (let j = 0; j < tamanho; j++) {
+      const cel = document.createElement('div');
+      cel.classList.add('celula');
+      cel.dataset.linha = i;
+      cel.dataset.coluna = j;
+      cel.dataset.equipa = equipa;
+      cel.addEventListener('click', celulaClick);
+      gridEl.appendChild(cel);
+      linha.push({ navio: false, atingido: false });
+    }
+    grid.push(linha);
+  }
+  return grid;
+}
+
+function iniciarJogo() {
+  const ea = document.getElementById('equipaA').value || 'Raposas A';
+  const eb = document.getElementById('equipaB').value || 'Raposas B';
+  document.getElementById('tituloBatalha').innerText = `${ea} 🦊 VS 🦊 ${eb}`;
+  document.getElementById('bannerA').innerText = ea;
+  document.getElementById('bannerB').innerText = eb;
+  document.getElementById('bannerA2').innerText = ea;
+  document.getElementById('bannerB2').innerText = eb;
+  document.getElementById('nomeA').innerText = `${ea} (${document.getElementById('provocacaoA').value})`;
+  document.getElementById('nomeB').innerText = `${eb} (${document.getElementById('provocacaoB').value})`;
+  gridA = criarGrid('gridA', 'A');
+  gridB = criarGrid('gridB', 'B');
+  jogoAtivo = true;
+  document.getElementById('setup').classList.remove('ativo');
+  document.getElementById('batalha').classList.add('ativo');
+  atualizarTurnoInfo("Coloquem os navios e depois cliquem em 'Começar Tiros!'");
+}
+
+function celulaClick(e) {
+  if (!jogoAtivo) return;
+  const linha = e.target.dataset.linha;
+  const coluna = e.target.dataset.coluna;
+  const equipa = e.target.dataset.equipa;
+  const grid = equipa === 'A' ? gridA : gridB;
+
+  if (!faseTiros) {
+    grid[linha][coluna].navio = !grid[linha][coluna].navio;
+    e.target.classList.toggle('navio');
+  } else {
+    if (turno === 'A' && equipa === 'B') processarTiro(gridB, linha, coluna, e.target, 'A');
+    else if (turno === 'B' && equipa === 'A') processarTiro(gridA, linha, coluna, e.target, 'B');
+  }
+}
+
+function comecarTiros() {
+  faseTiros = true;
+  atualizarTurnoInfo();
+  alert("🔥 A batalha começou! Atirem com estratégia!");
+}
+
+function processarTiro(grid, linha, coluna, celula, equipa) {
+  const alvo = grid[linha][coluna];
+  if (alvo.atingido) return;
+  alvo.atingido = true;
+
+  if (alvo.navio) {
+    celula.classList.add('acerto');
+    tocarSom('explosao');
+    const pontos = calcularPontos();
+    if (equipa === 'A') pontosA += pontos; else pontosB += pontos;
+    atualizarPontos();
+
+    if (verificarFim(grid)) {
+      encerrarPartida(equipa);
+      return;
+    }
+
+    alert(`🎯 Acertaste num navio! +${pontos} pontos!`);
+  } else {
+    celula.classList.add('agua');
+    tocarSom('agua');
+  }
+
+  turno = turno === 'A' ? 'B' : 'A';
+  atualizarTurnoInfo();
+}
+
+function verificarFim(grid) {
+  return grid.every(l => l.every(c => !c.navio || c.atingido));
+}
+
+function encerrarPartida(vencedor) {
+  const ea = document.getElementById('equipaA').value || 'Raposas A';
+  const eb = document.getElementById('equipaB').value || 'Raposas B';
+  const nomeVencedor = vencedor === 'A' ? ea : eb;
+  alert(`🏆 ${nomeVencedor} venceu a batalha!`);
+  vitorias[vencedor]++;
+  atualizarHistorico();
+}
+
+function calcularPontos() {
+  const ids = ['tv','energia','ppp','refids','casa','movel','diversidade','seguros'];
+  return Math.floor(ids.reduce((a,id)=>a+Number(document.getElementById(id).value),0)/ids.length);
+}
+
+function atualizarTurnoInfo(txt) {
+  document.getElementById('turnoInfo').innerText = txt || `É a vez da equipa ${turno}`;
+}
+
+function atualizarPontos() {
+  document.getElementById('pontosA').innerText = pontosA;
+  document.getElementById('pontosB').innerText = pontosB;
+}
+
+function atualizarHistorico() {
+  document.getElementById('vitoriasA').innerText = vitorias.A;
+  document.getElementById('vitoriasB').innerText = vitorias.B;
+}
+
+function tocarSom(tipo) {
+  const som = document.createElement('audio');
+  som.volume = 0.6;
+  som.src = tipo === 'explosao' 
+    ? 'https://cdn.pixabay.com/download/audio/2022/10/24/audio_62c17e98fd.mp3?filename=explosion-14604.mp3'
+    : 'https://cdn.pixabay.com/download/audio/2022/03/15/audio_a47681b52e.mp3?filename=water-splash-6943.mp3';
+  som.play();
+}
+
+function resetarJogo() {
+  if (confirm("Queres começar uma nova batalha mantendo o histórico?")) {
+    pontosA = 0; pontosB = 0;
+    turno = 'A'; faseTiros = false; jogoAtivo = false;
+    document.getElementById('batalha').classList.remove('ativo');
+    document.getElementById('setup').classList.add('ativo');
+    document.getElementById('pontosA').innerText = '0';
+    document.getElementById('pontosB').innerText = '0';
+    atualizarTurnoInfo('');
+  }
+}
+</script>
+</body>
+</html>
